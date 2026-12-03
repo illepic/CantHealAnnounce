@@ -1,0 +1,28 @@
+## Interface: 16001
+## Title: CantHealAnnounce
+## Notes: For healers: tells your party or raid when you can't heal (stunned, feared, silenced, locked out, out of mana, dead) and when you can again. /cha for options.
+## IconTexture: Interface\Icons\Spell_Frost_Stun
+## Author: Garreth Stonecrash
+## Version: 1.0.0
+## SavedVariables: CantHealAnnounceDB
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/illepic/CantHealAnnounce
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\AceAddon-3.0\AceAddon-3.0.xml
+Libs\AceConsole-3.0\AceConsole-3.0.xml
+Libs\AceEvent-3.0\AceEvent-3.0.xml
+Libs\AceTimer-3.0\AceTimer-3.0.xml
+Libs\AceBucket-3.0\AceBucket-3.0.xml
+Libs\AceDB-3.0\AceDB-3.0.xml
+Libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
+Libs\AceLocale-3.0\AceLocale-3.0.xml
+Libs\AceGUI-3.0\AceGUI-3.0.xml
+Libs\AceConfig-3.0\AceConfig-3.0.xml
+Libs\LibSink-2.0\lib.xml
+
+Locales\enUS.lua
+Heals.lua
+CantHealAnnounce.lua
+Options.lua
