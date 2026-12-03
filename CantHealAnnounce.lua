@@ -1,8 +1,8 @@
 -- CantHealAnnounce, for healers: tells your party or raid when you can't heal,
 -- and when you can again.
 --
--- It asks the game one thing: can any of your heals be cast right now? Three
--- things say no:
+-- You can't heal when none of the heals on your action bars can be cast. Three
+-- causes are announced:
 --   * crowd control: a stun, a fear, a silence, an interrupt that locks the
 --     school. The game puts a "loss of control" lock on every spell the effect
 --     blocks, so a root or a disarm, which leave your heals alone, say nothing;
@@ -92,18 +92,11 @@ local clearSince
 -- The repeating timer, while you can't heal or the HOLD wait runs.
 local timer
 
--- Forever can hide some values from addons; comparing a hidden value, or
--- using it in an `if`, is an error. Ask this first.
-local function readable(v)
-    return not issecretvalue(v)
-end
-
--- Fill {reason} into a message. Any other {word}, such as the raid markers
--- {skull} or {star}, is left for the game's chat to handle.
-function CHA:Fill(text, reason)
-    return (text:gsub("{(%a+)}", function(k)
-        if k == "reason" then return reason end
-    end))
+-- Fill a message's {words} from values ({ reason = ... }). Any other {word},
+-- such as the raid markers {skull} or {star}, is left for the game's chat to
+-- handle.
+function CHA:Fill(text, values)
+    return (text:gsub("{(%a+)}", values))
 end
 
 function CHA:OnInitialize()
@@ -157,15 +150,22 @@ local function send(msg)
     return (pcall(CHA.Pour, CHA, msg))
 end
 
+-- Say in your own chat that a message wasn't sent.
+local function blocked(msg)
+    CHA:Print(L["Chat is blocked, so this wasn't announced: %s"]:format(msg))
+end
+
 -- Why you can't heal ----------------------------------------------------------
 
 -- The lock on one of your heals: true or false, and the game's facts about it
 -- (when it started, how long it lasts). nil if the game won't say.
+-- Forever can hide some values from addons ("secret" values); comparing one,
+-- or using it in an `if`, is an error, so issecretvalue is asked first.
 local function lockOn(slot)
     local info = C_ActionBar.GetActionLossOfControlCooldownInfo(slot)
     if not info then return false end
     local on = info.isActive
-    if not readable(on) then return nil end
+    if issecretvalue(on) then return nil end
     return on, info
 end
 
@@ -176,11 +176,11 @@ end
 function CHA:Reason()
     if #Heals.slots == 0 then return nil end   -- no heal on a bar: nothing to ask
     local dead = UnitIsDeadOrGhost("player")
-    if readable(dead) and dead then return "dead" end
+    if not issecretvalue(dead) and dead then return "dead" end
 
     -- How many loss of control effects are on you. None: no need to ask the buttons.
     local count = C_LossOfControl.GetActiveLossOfControlDataCount()
-    local allLocked = not readable(count) or count > 0
+    local allLocked = issecretvalue(count) or count > 0
     local allDry = true
     local lock
     for _, slot in ipairs(Heals.slots) do
@@ -190,7 +190,7 @@ function CHA:Reason()
         end
         -- usable: you could cast it now. noMana: you can't, for lack of mana.
         local usable, noMana = IsUsableAction(slot)
-        if not (readable(usable) and readable(noMana) and not usable and noMana) then allDry = false end
+        if issecretvalue(usable) or issecretvalue(noMana) or usable or not noMana then allDry = false end
     end
     if allLocked then return "lock", lock end
     if allDry then return "mana" end
@@ -202,7 +202,7 @@ end
 local function causes(d, count, lockEnd)
     if count == 1 then return true end
     local start, length = d.startTime, d.duration
-    if not (lockEnd and readable(start) and readable(length) and start and length) then return false end
+    if not lockEnd or issecretvalue(start) or issecretvalue(length) or not start or not length then return false end
     return math.abs(start + length - lockEnd) < 0.2
 end
 
@@ -211,16 +211,16 @@ end
 -- controlled" when the game hides the details.
 local function lockWords(lock)
     local count = C_LossOfControl.GetActiveLossOfControlDataCount()
-    if not readable(count) then return L["crowd controlled"] end
+    if issecretvalue(count) then return L["crowd controlled"] end
     -- When the lock ends, if the game says when it started and how long it lasts.
     local start, length = lock.startTime, lock.duration
-    local lockEnd = readable(start) and readable(length) and start and length and start + length
+    local lockEnd = not issecretvalue(start) and not issecretvalue(length) and start and length and start + length
     for i = 1, count do
         local d = C_LossOfControl.GetActiveLossOfControlData(i)
         if d and causes(d, count, lockEnd) then
             local text, left = d.displayText, d.timeRemaining
-            if not readable(text) or not text or text == "" then break end
-            if readable(left) and left and left >= 1 then
+            if issecretvalue(text) or not text or text == "" then break end
+            if not issecretvalue(left) and left and left >= 1 then
                 return L["%s, %d sec"]:format(text, math.floor(left + 0.5))
             end
             return text
@@ -265,12 +265,12 @@ function CHA:Check()
         -- Tell the group once per reason. If chat is blocked, say so in your
         -- own chat once, and try again on the next look.
         if p[reason] and told ~= reason then
-            local text = self:Fill(p.blockedText, self:ReasonWords(reason, lock))
+            local text = self:Fill(p.blockedText, { reason = self:ReasonWords(reason, lock) })
             if send(text) then
                 told, unsent = reason, nil
             elseif unsent ~= reason then
                 unsent = reason
-                self:Print(L["Chat is blocked, so this wasn't announced: %s"]:format(text))
+                blocked(text)
             end
         end
         return keepLooking()

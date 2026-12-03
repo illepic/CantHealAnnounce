@@ -19,33 +19,37 @@ local TRIM = { 0.07, 0.93, 0.07, 0.93 }
 -- Chat messages stop at 255 bytes. Leave room for what {reason} becomes.
 local MAX_TEXT = 200
 
--- Checks the "can't heal" message typed in the options or with /cha
--- blockedtext. AceConfig shows a returned string as the error and keeps the
--- old text; true accepts it.
-local function checkBlocked(_, value)
-    if not value:find("{reason}", 1, true) then return L["The text needs {reason} in it."] end
-    if #value > MAX_TEXT then return L["Keep the text to %d characters or fewer."]:format(MAX_TEXT) end
-    return true
+-- Makes the check for a message typed in the options or with /cha ...text.
+-- placeholder: what the text must have in it ("{reason}"), or nil when it only
+-- can't be empty. AceConfig shows a returned string as the error and keeps
+-- the old text; true accepts it.
+local function textCheck(placeholder)
+    return function(_, value)
+        if strtrim(value) == "" then return L["The text can't be empty."] end
+        if placeholder and not value:find(placeholder, 1, true) then
+            return L["The text needs %s in it."]:format(placeholder)
+        end
+        if #value > MAX_TEXT then return L["Keep the text to %d characters or fewer."]:format(MAX_TEXT) end
+        return true
+    end
 end
 
--- Checks the "I can heal again" message.
-local function checkAgain(_, value)
-    if strtrim(value) == "" then return L["The text can't be empty."] end
-    if #value > MAX_TEXT then return L["Keep the text to %d characters or fewer."]:format(MAX_TEXT) end
-    return true
+-- Text in the colour the game's chat uses for that kind of message
+-- (chatType: "WHISPER_INFORM", "PARTY"...).
+local function inChatColor(chatType, text)
+    local c = ChatTypeInfo[chatType]   -- the colour, as r, g, b from 0 to 1
+    return CreateColor(c.r, c.g, c.b):WrapTextInColorCode(text)
 end
 
--- Text in the colour the game's chat uses for party messages, written as a
--- party line from you, for the live previews under the text boxes.
+-- A message written as a party line from you, for the live previews under the
+-- text boxes.
 local function previewLine(text)
-    local c = ChatTypeInfo["PARTY"]   -- the colour, as r, g, b from 0 to 1
-    local line = L["[Party] %s: %s"]:format(UnitName("player"), text)
-    return CreateColor(c.r, c.g, c.b):WrapTextInColorCode(line)
+    return inChatColor("PARTY", L["[Party] %s: %s"]:format(UnitName("player"), text))
 end
 
 -- The "can't heal" message with an example reason filled in.
 local function exampleBlocked()
-    return CHA:Fill(CHA.db.profile.blockedText, L["%s, %d sec"]:format(LOSS_OF_CONTROL_DISPLAY_STUN, 4))
+    return CHA:Fill(CHA.db.profile.blockedText, { reason = L["%s, %d sec"]:format(LOSS_OF_CONTROL_DISPLAY_STUN, 4) })
 end
 
 -- The Preview button and /cha test: print your messages in your own chat.
@@ -53,8 +57,8 @@ end
 function CHA:Preview()
     local p = self.db.profile
     self:Print(exampleBlocked())
-    self:Print(self:Fill(p.blockedText, L["out of mana"]))
-    self:Print(self:Fill(p.blockedText, L["dead"]))
+    self:Print(self:Fill(p.blockedText, { reason = L["out of mana"] }))
+    self:Print(self:Fill(p.blockedText, { reason = L["dead"] }))
     self:Print(p.againText)
 end
 
@@ -119,6 +123,12 @@ function CHA:GetOptions()
                         .. "\n|cff999999" .. L["Version %s"]:format(version) .. "|r"
                 end,
             },
+            -- A line saying the addon has nothing for your class (a Warrior, for example).
+            wrongClass = {
+                type = "description", order = 0.5, fontSize = "medium",
+                name = L["Your class has no heals, so there's nothing to announce."],
+                hidden = function() return Heals.Any() end,
+            },
             -- What it needs from you: a heal on a bar, and the switch below.
             needs = {
                 type = "description", order = 1,
@@ -162,11 +172,11 @@ function CHA:GetOptions()
                         name = L["{reason} is replaced with why you can't heal: the game's own words for the crowd control and the seconds left (when the game lets addons read them), or that you're out of mana or dead."] .. "\n" },
                     blockedText = { type = "input", order = 1, width = "full", name = L["Can't heal text"],
                         desc = L["Sent to your group when you can't heal."],
-                        validate = checkBlocked },
+                        validate = textCheck("{reason}") },
                     blockedPreview = { type = "description", order = 2, name = function() return previewLine(exampleBlocked()) end },
                     againText = { type = "input", order = 3, width = "full", name = L["Can heal again text"],
                         desc = L["Sent to your group when crowd control ends."],
-                        validate = checkAgain,
+                        validate = textCheck(),
                         disabled = function() return not self.db.profile.again end },
                     againPreview = { type = "description", order = 4, name = function() return previewLine(self.db.profile.againText) end },
                     test = { type = "execute", order = 5, name = L["Preview"],
@@ -204,12 +214,17 @@ function CHA:SetupOptions()
     self:RegisterChatCommand("canthealannounce", "ChatCommand")
 end
 
+-- The options page.
+function CHA:OpenOptions()
+    Settings.OpenToCategory(self.categoryID)
+end
+
 -- /cha opens the options page; /cha <option> [value] changes one setting;
 -- /cha help lists them. input: whatever was typed after the command.
 function CHA:ChatCommand(input)
     input = strtrim(input)
     if input == "" then
-        Settings.OpenToCategory(self.categoryID)
+        self:OpenOptions()
         return
     end
     -- AceConfigCmd lists every option when given nothing.

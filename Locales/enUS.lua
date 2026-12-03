@@ -39,7 +39,7 @@ L["Can't heal text"] = true
 L["Sent to your group when you can't heal."] = true
 L["Can heal again text"] = true
 L["Sent to your group when crowd control ends."] = true
-L["The text needs {reason} in it."] = true
+L["The text needs %s in it."] = true     -- %s: what it needs, "{reason}"
 L["The text can't be empty."] = true
 L["Keep the text to %d characters or fewer."] = true
 L["[Party] %s: %s"] = true           -- live preview of a party message
@@ -52,7 +52,7 @@ L["Profiles"] = true
 -- Chat
 L["Chat is blocked, so this wasn't announced: %s"] = true
 
--- /cha status
+-- /cha status (the first line is also on the options page)
 L["Your class has no heals, so there's nothing to announce."] = true
 L["This character is set as a healer."] = true
 L["This character isn't set as a healer, so nothing is announced."] = true

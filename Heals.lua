@@ -1,10 +1,9 @@
 -- Your heals, and where they sit on your action bars.
 --
--- CantHealAnnounce asks the game one thing: can any of your heals be cast right
--- now? The game answers that per action bar button (the dark sweep a stun or
--- a silence puts on a button, the blue tint of a spell you can't afford), so
--- the heals have to be on a bar. Any bar counts, shown or hidden, and so does
--- a macro that casts one.
+-- You can't heal when none of your heals can be cast. The game tells addons
+-- that per action bar button (the dark sweep a stun or a silence puts on a
+-- button, the blue tint of a spell you can't afford), so the heals have to be
+-- on a bar. Any bar counts, shown or hidden, and so does a macro that casts one.
 
 -- ADDON: this addon's folder name. ns: the table shared by this addon's files.
 local ADDON, ns = ...

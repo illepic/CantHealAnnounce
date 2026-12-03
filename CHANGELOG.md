@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- The options page now says so when your class has no heals.
+
 ## 1.0.0
 
 - First release. Tells your party or raid when you can't heal: crowd control that locks your heals (stuns, fears, silences, school lockouts), no mana, or death.
