@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- New icon: the polymorph rabbit, the same one as on CurseForge.
+
 ## 1.0.1
 
 - The options page now says so when your class has no heals.

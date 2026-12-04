@@ -1,9 +1,9 @@
 ## Interface: 16001
 ## Title: CantHealAnnounce
 ## Notes: For healers: tells your party or raid when you can't heal (stunned, feared, silenced, locked out, out of mana, dead) and when you can again. /cha for options.
-## IconTexture: Interface\Icons\Spell_Frost_Stun
+## IconTexture: Interface\Icons\Spell_Magic_PolymorphRabbit
 ## Author: Garreth Stonecrash
-## Version: 1.0.1
+## Version: 1.0.2
 ## SavedVariables: CantHealAnnounceDB
 ## X-License: GPL-3.0-or-later
 ## X-Website: https://github.com/illepic/CantHealAnnounce

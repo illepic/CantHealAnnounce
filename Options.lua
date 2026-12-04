@@ -11,8 +11,8 @@ local L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 
 local Heals = ns.Heals
 
--- The addon's icon (one of the game's own stun icons), shown in the introduction.
-local ICON = "Interface\\Icons\\Spell_Frost_Stun"
+-- The addon's icon (the game's own polymorph rabbit icon), shown in the introduction.
+local ICON = "Interface\\Icons\\Spell_Magic_PolymorphRabbit"
 -- Crop the icon's built-in border: left, right, top, bottom, as fractions.
 local TRIM = { 0.07, 0.93, 0.07, 0.93 }
 
