@@ -117,17 +117,11 @@ function CHA:UseProfile()
     self:SetSinkStorage(self.db.profile.sink)
 end
 
--- AceBucket gathers events that come in bursts into one call a moment later.
+-- AceAddon calls this when you log in: read your class's heals and start
+-- listening (Listen, below).
 function CHA:OnEnable()
     Heals.Load()
-    if not Heals.Any() then return end   -- a class without heals: the options page says so
-
-    -- Your bars, macros or spells changed: find your heals again.
-    self:RegisterBucketEvent({ "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "ACTIONBAR_SLOT_CHANGED", "UPDATE_MACROS" },
-        0.5, "Scan")
-    -- Something that can stop or free your heals happened: look again.
-    self:RegisterBucketEvent({ "LOSS_OF_CONTROL_ADDED", "LOSS_OF_CONTROL_UPDATE", "SPELL_UPDATE_USABLE", "PLAYER_DEAD",
-        "PLAYER_ALIVE", "PLAYER_UNGHOST", "GROUP_ROSTER_UPDATE" }, 0.2, "Check")
+    self:Listen()
 end
 
 -- Finds your heals on your bars, then looks.
@@ -252,12 +246,31 @@ local function keepLooking()
     if not timer then timer = CHA:ScheduleRepeatingTimer("Check", LOOK) end
 end
 
+-- Starts or stops listening. The addon only listens while this character is
+-- set as a healer and its class has heals (the options page says when it has
+-- none): otherwise no event reaches it and nothing runs. Called at login and
+-- when the healer switch changes.
+-- AceBucket gathers events that come in bursts into one call a moment later.
+function CHA:Listen()
+    self:UnregisterAllBuckets()
+    reset()
+    if not (Heals.Any() and self.db.char.healer) then return end
+
+    -- Your bars, macros or spells changed: find your heals again.
+    self:RegisterBucketEvent({ "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "ACTIONBAR_SLOT_CHANGED", "UPDATE_MACROS" },
+        0.5, "Scan")
+    -- Something that can stop or free your heals happened: look again.
+    self:RegisterBucketEvent({ "LOSS_OF_CONTROL_ADDED", "LOSS_OF_CONTROL_UPDATE", "SPELL_UPDATE_USABLE", "PLAYER_DEAD",
+        "PLAYER_ALIVE", "PLAYER_UNGHOST", "GROUP_ROSTER_UPDATE" }, 0.2, "Check")
+    self:Scan()
+end
+
 -- Look whether you can heal, and tell your group what changed. Called on
 -- every event that could change it, and every LOOK seconds while you can't.
 function CHA:Check()
     local p = self.db.profile
-    -- Not a healer, no heal on a bar, or not in a group (nobody to tell).
-    if not (self.db.char.healer and #Heals.slots > 0 and IsInGroup()) then return reset() end
+    -- No heal on a bar, or not in a group (nobody to tell).
+    if not (#Heals.slots > 0 and IsInGroup()) then return reset() end
 
     local reason, lock = self:Reason()
     if reason then

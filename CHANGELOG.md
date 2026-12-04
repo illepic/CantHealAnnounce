@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Lighter: with "I heal on this character" turned off, the addon no longer watches your bars or spells at all. `/cha status` still shows your heals.
+
 ## 1.0.2
 
 - New icon: the polymorph rabbit, the same one as on CurseForge.

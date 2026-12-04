@@ -74,8 +74,10 @@ function CHA:Status()
     else
         self:Print(L["This character isn't set as a healer, so nothing is announced."])
     end
-    if #Heals.found > 0 then
-        self:Print(L["Watching: %s"]:format(table.concat(Heals.found, ", ")))
+    -- Your bars as they are now: with the healer switch off, nothing else looks at them.
+    Heals.Scan()
+    if #Heals.slots > 0 then
+        self:Print(L["Watching: %s"]:format(table.concat(Heals.Found(), ", ")))
     else
         self:Print(L["None of your heals is on an action bar. Put one there: %s"]:format(table.concat(Heals.Names(), ", ")))
     end
@@ -141,7 +143,7 @@ function CHA:GetOptions()
                 get = function() return self.db.char.healer end,
                 set = function(_, v)
                     self.db.char.healer = v
-                    self:Check()
+                    self:Listen()
                 end,
             },
             -- Which reasons are announced.

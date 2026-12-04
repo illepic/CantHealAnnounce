@@ -30,8 +30,8 @@ local names = {}
 
 -- The action slots holding one of your heals.
 Heals.slots = {}
--- The same slots as text ("Holy Light (slot 1)"), for /cha status.
-Heals.found = {}
+-- The heal in each of those slots: [slot] = its name.
+local nameIn = {}
 
 -- Reads your class's heal names. Called once, at login.
 function Heals.Load()
@@ -58,15 +58,24 @@ end
 -- spell it would cast now, so a macro'd heal is found too.
 function Heals.Scan()
     wipe(Heals.slots)
-    wipe(Heals.found)
+    wipe(nameIn)
     for slot = 1, SLOTS do
         local kind, id, sub = GetActionInfo(slot)
         if kind == "spell" or (kind == "macro" and sub == "spell") then
             local name = C_Spell.GetSpellName(id)
             if names[name] then
                 Heals.slots[#Heals.slots + 1] = slot
-                Heals.found[#Heals.found + 1] = L["%s (slot %d)"]:format(name, slot)
+                nameIn[slot] = name
             end
         end
     end
+end
+
+-- The slots found as text ("Holy Light (slot 1)"), for /cha status.
+function Heals.Found()
+    local list = {}
+    for _, slot in ipairs(Heals.slots) do
+        list[#list + 1] = L["%s (slot %d)"]:format(nameIn[slot], slot)
+    end
+    return list
 end
