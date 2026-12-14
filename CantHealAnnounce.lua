@@ -43,18 +43,18 @@ local L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 
 local Heals = ns.Heals
 
--- Settings. Per character:
---   healer: you heal on this character. The player says so: nothing is
---           guessed from talents or gear.
--- Per profile:
+-- Settings, all per profile:
+--   healer: you heal with this profile. The player says so: nothing is
+--           guessed from talents or gear. With a profile per talent set
+--           (LibDualSpec, on the Profiles page) it follows your talents.
 --   lock, mana, dead: announce each reason you can't heal
 --   again: say when you can heal again, after crowd control
 --   blockedText, againText: the two messages
 --   sink: where the messages go, kept by LibSink (its output and that
 --         output's sub section)
 local defaults = {
-    char = { healer = true },
     profile = {
+        healer = true,
         lock = true,
         mana = true,
         dead = true,
@@ -104,7 +104,9 @@ function CHA:OnInitialize()
     -- character start on the shared "Default" profile.
     defaults.profile.sink.sink20ScrollArea = groupChannel()
     self.db = LibStub("AceDB-3.0"):New("CantHealAnnounceDB", defaults, true)
-    -- LibSink reads and writes the current profile's choice.
+    -- LibDualSpec lets the player pick a profile for each talent set, and
+    -- switches to it when the talent set changes.
+    LibStub("LibDualSpec-1.0"):EnhanceDatabase(self.db, ADDON)
     self:UseProfile()
     self.db.RegisterCallback(self, "OnProfileChanged", "UseProfile")
     self.db.RegisterCallback(self, "OnProfileCopied", "UseProfile")
@@ -112,9 +114,11 @@ function CHA:OnInitialize()
     self:SetupOptions()
 end
 
--- Point LibSink at the current profile's choice of where messages go.
+-- Follow the current profile: point LibSink at its choice of where messages
+-- go, and listen or not as its healer switch says.
 function CHA:UseProfile()
     self:SetSinkStorage(self.db.profile.sink)
+    self:Listen()
 end
 
 -- AceAddon calls this when you log in: read your class's heals and start
@@ -246,15 +250,16 @@ local function keepLooking()
     if not timer then timer = CHA:ScheduleRepeatingTimer("Check", LOOK) end
 end
 
--- Starts or stops listening. The addon only listens while this character is
--- set as a healer and its class has heals (the options page says when it has
--- none): otherwise no event reaches it and nothing runs. Called at login and
--- when the healer switch changes.
+-- Starts or stops listening. The addon only listens while the profile is set
+-- as a healer and your class has heals (the options page says when it has
+-- none): otherwise no event reaches it and nothing runs. Called at login, and
+-- when the healer switch or the profile changes. Before login your heals
+-- aren't read yet, so nothing starts.
 -- AceBucket gathers events that come in bursts into one call a moment later.
 function CHA:Listen()
     self:UnregisterAllBuckets()
     reset()
-    if not (Heals.Any() and self.db.char.healer) then return end
+    if not (Heals.Any() and self.db.profile.healer) then return end
 
     -- Your bars, macros or spells changed: find your heals again.
     self:RegisterBucketEvent({ "PLAYER_ENTERING_WORLD", "SPELLS_CHANGED", "ACTIONBAR_SLOT_CHANGED", "UPDATE_MACROS" },

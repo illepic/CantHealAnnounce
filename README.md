@@ -38,7 +38,7 @@ There's no message when your mana comes back or when you're resurrected. To turn
 
 ## What it needs
 
-- **The "I heal on this character" option turned on** (`/cha healer`). It's on by default and saved per character. Turn it off on characters that don't heal, such as a Retribution Paladin or a Feral Druid, so the addon stays quiet on them.
+- **The "I heal with this profile" option turned on** (`/cha healer`). It's on by default and saved in the profile. Turn it off in a profile you use when you don't heal, such as a Retribution Paladin or a Feral Druid, so the addon stays quiet.
 - **At least one heal on an action bar.** The addon can only check spells that are on an action bar. Any bar works, visible or hidden, and a macro that casts a heal counts too.
 
 | Class | Heals it looks for |
@@ -48,7 +48,18 @@ There's no message when your mana comes back or when you're resurrected. To turn
 | Druid | Healing Touch, Regrowth |
 | Shaman | Healing Wave, Lesser Healing Wave, Chain Heal |
 
-Any rank works. `/cha status` shows what the addon found: the healer option, your heals and their slots, where messages go, and whether you can heal right now.
+Any rank works. `/cha status` shows what the addon found: the profile in use and its healer option, your heals and their slots, where messages go, and whether you can heal right now.
+
+## Healing with only one of your talent sets
+
+If you heal with one talent set and not with the other, give each its own profile. The addon then changes profile when you change talents:
+
+1. Open the **Profiles** page, under CantHealAnnounce in the options.
+2. Tick **Enable spec profiles**.
+3. Pick a profile for each talent set. To make a new profile for the talent set you're using now, type a name in the **New** box.
+4. With each talent set active, set **I heal with this profile** the way you want it: on for the one you heal with, off for the other.
+
+The choice of profiles is saved per character. This part is provided by [LibDualSpec](https://www.curseforge.com/wow/addons/libdualspec-1-0).
 
 ## Where the messages go
 
@@ -69,7 +80,7 @@ To send messages somewhere else, use the **Output** section of the options (prov
 | --- | --- |
 | `/cha` | Open the options page |
 | `/cha help` | List every option you can change from chat |
-| `/cha healer [on\|off]` | Whether you heal on this character |
+| `/cha healer [on\|off]` | Whether you heal with the profile in use |
 | `/cha lock [on\|off]` | Announce crowd control |
 | `/cha mana [on\|off]` | Announce running out of mana |
 | `/cha dead [on\|off]` | Announce your death |
@@ -122,6 +133,7 @@ The [Release workflow](.github/workflows/release.yml) then runs the [BigWigs pac
 
 - Built on [Ace3](https://github.com/WoWUIDev/Ace3) (AceAddon, AceConsole, AceEvent, AceBucket, AceTimer, AceDB, AceDBOptions, AceLocale, AceGUI, AceConfig), included in `Libs` under its own licence (`Libs/Ace3-LICENSE.txt`).
 - Where messages go is handled by [LibSink-2.0](https://www.curseforge.com/wow/addons/libsink-2-0) by Funkeh and Rabbit, included in `Libs`.
+- A profile for each talent set is handled by [LibDualSpec-1.0](https://www.curseforge.com/wow/addons/libdualspec-1-0) by Adirelle and Nebula, included in `Libs` under its own licence (at the top of its file).
 
 ## Licence
 

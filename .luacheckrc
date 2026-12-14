@@ -9,7 +9,7 @@ globals = { "CantHealAnnounceDB" }
 
 -- WoW API the addon reads. Add a name here when the code starts using it.
 read_globals = {
-    "LibStub", "issecretvalue", "strtrim", "wipe", "CopyTable", "CreateColor", "ChatTypeInfo", "Settings", "GetTime",
+    "LibStub", "issecretvalue", "strtrim", "wipe", "CreateColor", "ChatTypeInfo", "Settings", "GetTime",
     "C_Spell", "C_ChatInfo", "C_AddOns", "C_ActionBar", "C_LossOfControl", "LOSS_OF_CONTROL_DISPLAY_STUN",
     "GetActionInfo", "IsUsableAction",
     "UnitClass", "UnitName", "UnitIsDeadOrGhost", "IsInGroup",

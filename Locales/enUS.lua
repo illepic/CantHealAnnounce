@@ -21,8 +21,8 @@ L["dead"] = true
 L["Tells your party or raid when you can't heal, and when you can again."] = true
 L["Version %s"] = true
 L["It needs at least one of your heals on an action bar (any bar, shown or hidden; a macro that casts one counts). You can't heal when none of those heals can be cast."] = true
-L["I heal on this character"] = true
-L["Turn this off on a character that doesn't heal (a Retribution Paladin, a Feral Druid), so it stays quiet. Kept per character."] = true
+L["I heal with this profile"] = true
+L["Turn this off in a profile you use when you don't heal (a Retribution Paladin, a Feral Druid), so it stays quiet. On the Profiles page you can pick a profile for each talent set, and this then follows your talents."] = true
 L["Announce when I can't heal because of"] = true
 L["Crowd control"] = true
 L["Stuns, fears, silences, interrupts that lock your healing school: anything that locks your heals. Roots and disarms don't, so they aren't announced."] = true
@@ -54,8 +54,8 @@ L["Chat is blocked, so this wasn't announced: %s"] = true
 
 -- /cha status (the first line is also on the options page)
 L["Your class has no heals, so there's nothing to announce."] = true
-L["This character is set as a healer."] = true
-L["This character isn't set as a healer, so nothing is announced."] = true
+L["Profile %s: set as a healer."] = true     -- %s: the current profile's name
+L["Profile %s: not set as a healer, so nothing is announced."] = true
 L["%s (slot %d)"] = true             -- a heal and its action slot: "Holy Light (slot 1)"
 L["Watching: %s"] = true
 L["None of your heals is on an action bar. Put one there: %s"] = true

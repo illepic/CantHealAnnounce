@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- New: a profile for each talent set. On the Profiles page, tick **Enable spec profiles** and pick a profile for each talent set. The addon then switches profile when you change talents (LibDualSpec).
+- Changed: "I heal on this character" is now "I heal with this profile". It's saved in the profile instead of per character, so it can be on for your healing talents and off for the others.
+- **After updating, the switch is turned on in every profile.** If you had turned it off on a character, turn it off again there (`/cha healer off`).
+- `/cha status` names the profile in use.
+- The Profiles page is the standard Ace3 one again: its "Current Profile" line is no longer widened.
+
 ## 1.0.3
 
 - Lighter: with "I heal on this character" turned off, the addon no longer watches your bars or spells at all. `/cha status` still shows your heals.

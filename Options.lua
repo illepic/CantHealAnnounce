@@ -1,6 +1,7 @@
 -- The options page (Esc > Options > AddOns > CantHealAnnounce) and the /cha
 -- commands, both built by AceConfig from the one table below. The Output
--- section (where messages go) comes from LibSink, Profiles from AceDBOptions.
+-- section (where messages go) comes from LibSink, Profiles from AceDBOptions
+-- and LibDualSpec (a profile for each talent set).
 
 -- ADDON: this addon's folder name. ns: the table shared by this addon's files.
 local ADDON, ns = ...
@@ -69,10 +70,11 @@ function CHA:Status()
         self:Print(L["Your class has no heals, so there's nothing to announce."])
         return
     end
-    if self.db.char.healer then
-        self:Print(L["This character is set as a healer."])
+    local profile = self.db:GetCurrentProfile()
+    if self.db.profile.healer then
+        self:Print(L["Profile %s: set as a healer."]:format(profile))
     else
-        self:Print(L["This character isn't set as a healer, so nothing is announced."])
+        self:Print(L["Profile %s: not set as a healer, so nothing is announced."]:format(profile))
     end
     -- Your bars as they are now: with the healer switch off, nothing else looks at them.
     Heals.Scan()
@@ -111,7 +113,7 @@ function CHA:GetOptions()
         type = "group",
         name = ADDON,
         -- By default, each option reads and writes the profile setting of the
-        -- same name (lock, mana, dead, again, blockedText, againText).
+        -- same name (healer, lock, mana, dead, again, blockedText, againText).
         get = function(info) return self.db.profile[info[#info]] end,
         set = function(info, v) self.db.profile[info[#info]] = v end,
         args = {
@@ -136,13 +138,13 @@ function CHA:GetOptions()
                 type = "description", order = 1,
                 name = L["It needs at least one of your heals on an action bar (any bar, shown or hidden; a macro that casts one counts). You can't heal when none of those heals can be cast."] .. "\n",
             },
-            -- Kept per character, not per profile: one profile can serve a healer and a tank.
+            -- Kept in the profile like the rest, so with a profile per talent
+            -- set it follows your talents. Changing it starts or stops the listening.
             healer = {
-                type = "toggle", order = 1.5, width = "full", name = L["I heal on this character"],
-                desc = L["Turn this off on a character that doesn't heal (a Retribution Paladin, a Feral Druid), so it stays quiet. Kept per character."],
-                get = function() return self.db.char.healer end,
+                type = "toggle", order = 1.5, width = "full", name = L["I heal with this profile"],
+                desc = L["Turn this off in a profile you use when you don't heal (a Retribution Paladin, a Feral Druid), so it stays quiet. On the Profiles page you can pick a profile for each talent set, and this then follows your talents."],
                 set = function(_, v)
-                    self.db.char.healer = v
+                    self.db.profile.healer = v
                     self:Listen()
                 end,
             },
@@ -203,12 +205,9 @@ function CHA:SetupOptions()
     self.categoryID = categoryID
 
     -- The Profiles page, made by AceDBOptions from our saved settings.
+    -- LibDualSpec adds the choice of a profile for each talent set to it.
     local profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
-    -- Ace3 shares this page layout with every addon, so widen the "Current
-    -- Profile" line in our own copy only: Forever names ("Garreth Stonecrash")
-    -- don't fit its default width and wrap onto two lines.
-    profiles.args = CopyTable(profiles.args)
-    profiles.args.current.width = "double"
+    LibStub("LibDualSpec-1.0"):EnhanceOptions(profiles, self.db)
     AceConfig:RegisterOptionsTable(ADDON .. "_Profiles", profiles)
     AceConfigDialog:AddToBlizOptions(ADDON .. "_Profiles", L["Profiles"], ADDON)
 
