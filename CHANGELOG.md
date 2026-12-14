@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: a profile you picked could be forgotten at the next login, putting you back on Default. It happened when another addon, such as Questie, came with a newer Ace3 than this one. This addon now comes with the latest Ace3 code, which saves your choice under your character's full name (first name and surname).
+- **After updating, check your profile.** If you picked one other than Default, you may need to pick it once more, and to set up **Enable spec profiles** again. The profiles themselves are kept.
+
 ## 1.1.0
 
 - New: a profile for each talent set. On the Profiles page, tick **Enable spec profiles** and pick a profile for each talent set. The addon then switches profile when you change talents (LibDualSpec).
