@@ -8,6 +8,8 @@ A small WoW: Forever addon for healers. It tells your party or raid when you can
 
 ## Install
 
+Get it on [CurseForge](https://www.curseforge.com/wow/addons/canthealannounce) with the CurseForge app, or install it by hand:
+
 1. Download `CantHealAnnounce-<version>.zip` from the [Releases page](https://github.com/illepic/CantHealAnnounce/releases/latest).
 2. Extract it into `World of Warcraft\_forever_\Interface\AddOns`, so that you end up with `AddOns\CantHealAnnounce\CantHealAnnounce.toc`.
 3. Restart the game, then type `/cha` to open the options.
@@ -107,6 +109,13 @@ Default wording:
 - **Raid warning.** LibSink's channel list includes raid warning, but only the raid leader and assistants can send one. From anyone else the message isn't delivered.
 - **Hidden details.** In boss fights and some other places the game hides which effect is on you and how long it lasts. The message then says `crowd controlled` instead of `Stunned, 4 sec`.
 - **Click-casting only.** If you cast heals only by clicking unit frames and have none on an action bar, the addon can't see them.
+
+## My other addons
+
+All on CurseForge:
+
+- [EmergencyAnnounce](https://www.curseforge.com/wow/addons/emergencyannounce): tells your group when you use a protective cooldown on someone or a defensive cooldown on yourself.
+- [WipeInsurance](https://www.curseforge.com/wow/addons/wipeinsurance): for paladins, shows who to Divine Intervention before a wipe so they can rez everyone.
 
 ## Building and releasing
 
